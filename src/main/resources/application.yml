@@ -1,0 +1,60 @@
+server:
+  port: 8080
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/cinema?createDatabaseIfNotExist=true
+    username: root
+    password: "123456"
+  application:
+    name: Movie Theater
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQL8Dialect
+    hibernate:
+      ddl-auto: update
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+jwt:
+  secret: 1TjXchw5FloESb63Kc+DFhTARvpWL4jUGCwfGWxuG5SIf/1y/LgJxHnMqaF6A/i
+  access: 120
+  refresh: 1440
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    enable: true
+  packages-to-scan: com.doan.cinemaserver.controller
+
+#Mail
+mail:
+  username: thang070404@gmail.com
+  password: yadzhjwxdgpxawsn
+
+cloudinary:
+  cloud_name: ddwkfsbfl
+  api_key: 777472666545861
+  api_secret: DW6I8TSkkBIX4Om20vMf7JL-1LM
+
+vnpay:
+ tmn-code: 9E614U4I
+ hash-secret : NM3WN7QR78WC63HNREDMBMN11YYKNCQO
+ pay-url: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+ return-url : http:localhost:4200/payment/result
+ version : 2.1.0
+ command : pay
+ orderType : other
+
+payos:
+  client-id: cab127bf-8793-400d-8827-2375785ba9ce
+  api-key: 28f3af1b-e186-46bd-b56e-1037b32874bb
+  checksum-key: 4e6fcdb1bac7cead3cd70798352356c35a811400affcd912d754bb9453685544
+  api-url: https://api-merchant.payos.vn/v2/payment-requests
+
+
