@@ -2,6 +2,7 @@ package com.doan.cinemaserver.repository;
 
 import com.doan.cinemaserver.constant.SeatStatus;
 import com.doan.cinemaserver.domain.entity.Seat;
+import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -45,5 +46,15 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
     @Transactional
     @Query(" UPDATE  Seat s set s.isMaintained = false where s.id =?1")
     void unMaintainSeat(Long seatId);
+
+    @Modifying
+    @Transactional
+    @Query(value = """
+            DELETE se
+            FROM seats se
+            JOIN rooms r ON se.room_id = r.room_id
+            WHERE r.cinema_id = :cinemaId
+            """, nativeQuery = true)
+    void deleteByCinemaId(@Param("cinemaId") Long cinemaId);
 
 }

@@ -36,6 +36,7 @@ public class UrlConstant {
         public static final String PRE_FIX = "/cinema";
         public static final String UPDATE_CINEMA = PRE_FIX + "/update" + "/{id}";
         public static final String CREATE_CINEMA = PRE_FIX + "/create";
+        public static final String DELETE_CINEMA = PRE_FIX + "/delete" + "/{id}";
         public static final String LOAD_ALL_PROVINCE = PRE_FIX + "/province";
         public static final String LOAD_CINEMA_BY_PROVINCE = PRE_FIX + "/load-by-province";
         public static final String LOAD_ALL_CINEMA = PRE_FIX + "/load-all-cinema";

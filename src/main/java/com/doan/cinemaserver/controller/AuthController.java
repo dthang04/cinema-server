@@ -22,7 +22,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 @RestApiV1
 @RequiredArgsConstructor
-public class AuthController {
+public class
+AuthController {
     private final UserRepository userRepository;
     private final RedisTemplate<String, Object> redisTemplate;
     private final AuthService authService;

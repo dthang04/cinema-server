@@ -4,15 +4,15 @@ import com.doan.cinemaserver.constant.ErrorMessage;
 import com.doan.cinemaserver.constant.SuccessMessage;
 import com.doan.cinemaserver.domain.dto.cinema.*;
 import com.doan.cinemaserver.domain.dto.common.CommonResponseDto;
-import com.doan.cinemaserver.domain.dto.pagination.PaginationRequestDto;
 import com.doan.cinemaserver.domain.dto.pagination.PaginationResponseDto;
 import com.doan.cinemaserver.domain.dto.room.RoomResponseDto;
 import com.doan.cinemaserver.domain.entity.Cinema;
 import com.doan.cinemaserver.domain.entity.Cinema_;
 import com.doan.cinemaserver.domain.entity.Room;
+import com.doan.cinemaserver.exception.InvalidException;
 import com.doan.cinemaserver.exception.NotFoundException;
 import com.doan.cinemaserver.mapper.CinemaMapper;
-import com.doan.cinemaserver.repository.CinemaRepository;
+import com.doan.cinemaserver.repository.*;
 import com.doan.cinemaserver.service.CinemaService;
 import com.doan.cinemaserver.util.MessageSourceUtil;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -38,6 +38,10 @@ public class CinemaServiceImpl implements CinemaService {
     private final CinemaMapper mapper;
     private final MessageSourceUtil messageSourceUtil;
     private final CinemaRepository cinemaRepository;
+    private final ScheduleRepository scheduleRepository;
+    private final ScheduleSeatRepository scheduleSeatRepository;
+    private final RoomRepository roomRepository;
+    private final SeatRepository seatRepository;
 
     @Override
     @Transactional
@@ -123,12 +127,12 @@ public class CinemaServiceImpl implements CinemaService {
     }
 
     @Override
-    public PaginationResponseDto<RoomResponseDto> getRoomByCinema( CinemaGetRoomRequestDto requestDto) {
+    public PaginationResponseDto<RoomResponseDto> getRoomByCinema(CinemaGetRoomRequestDto requestDto) {
         Sort sort = requestDto.getIsAscending() != null && requestDto.getIsAscending()
                 ? Sort.by(requestDto.getSortBy()).ascending()
                 : Sort.by(requestDto.getSortBy()).descending();
         Pageable pageable = PageRequest.of(requestDto.getPageNo(), requestDto.getPageSize(), sort);
-        Page<Room> rooms= cinemaRepository.findRoomsByCinema(requestDto.getCinemaId(),pageable);
+        Page<Room> rooms = cinemaRepository.findRoomsByCinema(requestDto.getCinemaId(), pageable);
         return new PaginationResponseDto<>(
                 rooms.getTotalElements(), rooms.getTotalPages(), requestDto.getPageNo(), requestDto.getPageSize(), sort.toString(),
                 rooms.getContent().stream().map(
@@ -139,6 +143,23 @@ public class CinemaServiceImpl implements CinemaService {
                                 .sumSeat((long) room.getSeats().size())
                                 .build()
                 ).collect(Collectors.toList()));
+    }
+
+    @Transactional
+    @Override
+    public CommonResponseDto deleteCinema(Long cinemaId) {
+
+        if (scheduleRepository.checkScheduleExists(cinemaId)==1) {
+            throw new InvalidException(ErrorMessage.Cinema.ERR_HAS_SCHEDULE);
+        }
+
+        scheduleSeatRepository.deleteByCinemaId(cinemaId);
+        scheduleRepository.deleteByCinemaId(cinemaId);
+        seatRepository.deleteByCinemaId(cinemaId);
+        roomRepository.deleteByCinemaId(cinemaId);
+        cinemaRepository.deleteById(cinemaId);
+
+        return new CommonResponseDto("Delete cinema successfully");
     }
 
 

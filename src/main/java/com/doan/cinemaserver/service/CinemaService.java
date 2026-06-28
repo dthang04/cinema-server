@@ -20,4 +20,5 @@ public interface CinemaService {
     public PaginationResponseDto<CinemaResponsePageDto>getAllCinema(CinemaSearchRequestDto requestDto);
     public Cinema getCinemaDetail(Long id);
     public PaginationResponseDto<RoomResponseDto>getRoomByCinema(CinemaGetRoomRequestDto paginationRequestDto);
+    public CommonResponseDto deleteCinema(Long cinemaId);
  }

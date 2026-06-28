@@ -21,32 +21,29 @@ public interface MovieRepository extends JpaRepository<Movie, Long>, JpaSpecific
     Optional<Movie> findById(Long id);
 
 
-    @Query(value = "select distinct v.*  " +
-            "from movies v " +
-            "inner join schedule s " +
-            "on s.movie_id = v.movie_id " +
-            "inner join room_movie rm " +
-            "on v.movie_id = rm.movie_id " +
-            "inner join rooms r " +
-            "on r.room_id = rm.room_id " +
-            "inner join cinemas c " +
-            "on c.cinema_id = r.cinema_id " +
-            "where DATE(s.schedule_time) = DATE(?2)"
-            +"and s.schedule_time >= CONVERT_TZ(NOW(), 'SYSTEM', 'Asia/Ho_Chi_Minh')"+
-            "and c.cinema_id = ?1",
-            countQuery = "select count(distinct v.movie_id) " +
-                    "from movies v " +
-                    "inner join schedule s " +
-                    "on s.movie_id = v.movie_id " +
-                    "inner join room_movie rm " +
-                    "on v.movie_id = rm.movie_id " +
-                    "inner join rooms r " +
-                    "on r.room_id = rm.room_id " +
-                    "inner join cinemas c " +
-                    "on c.cinema_id = r.cinema_id " +
-                    "where DATE(s.schedule_time) = DATE(?2) "
-                    +"and s.schedule_time >= CONVERT_TZ(NOW(), 'SYSTEM', 'Asia/Ho_Chi_Minh')"+
-                    "and c.cinema_id = ?1", nativeQuery = true)
+    @Query(value = """
+        SELECT DISTINCT v.*
+        FROM movies v
+        INNER JOIN schedule s
+            ON s.movie_id = v.movie_id
+        INNER JOIN rooms r
+            ON r.room_id = s.room_id
+        WHERE DATE(s.schedule_time) = DATE(?2)
+          AND s.schedule_time >= CONVERT_TZ(NOW(), 'SYSTEM', 'Asia/Ho_Chi_Minh')
+          AND r.cinema_id = ?1
+        """,
+            countQuery = """
+        SELECT COUNT(DISTINCT v.movie_id)
+        FROM movies v
+        INNER JOIN schedule s
+            ON s.movie_id = v.movie_id
+        INNER JOIN rooms r
+            ON r.room_id = s.room_id
+        WHERE DATE(s.schedule_time) = DATE(?2)
+          AND s.schedule_time >= CONVERT_TZ(NOW(), 'SYSTEM', 'Asia/Ho_Chi_Minh')
+          AND r.cinema_id = ?1
+        """,
+            nativeQuery = true)
     Page<Movie> getMoviesByDate(Long cinemaId, Date date, Pageable pageable);
 
     @Query(value = "select  v.*  " +

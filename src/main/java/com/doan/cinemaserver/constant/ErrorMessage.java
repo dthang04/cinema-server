@@ -49,6 +49,7 @@ public class ErrorMessage {
 
     public static class Cinema {
         public static final String ERR_NOT_FOUND_CINEMA = "exception.cinema.not.found.id";
+        public static final String ERR_HAS_SCHEDULE = "exception.cinema.has.schedule";
     }
 
     public static class MovieType {

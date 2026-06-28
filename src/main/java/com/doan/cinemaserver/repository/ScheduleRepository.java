@@ -3,6 +3,7 @@ package com.doan.cinemaserver.repository;
 import com.doan.cinemaserver.domain.entity.Schedule;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -30,16 +31,16 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long>, JpaSp
 
 
     @Query(value = """
-        SELECT COUNT(*) FROM schedule_seat ss
-        JOIN schedule s ON ss.schedule_id = s.schedule_id
-        JOIN movies m ON s.movie_id = m.movie_id
-        WHERE ss.seat_status = 'SOLD'
-          AND ((TIME(s.schedule_time) >= TIME(:slotStart) AND TIME(s.schedule_time) < TIME(:slotEnd))
-          OR (TIME(ADDTIME(s.schedule_time, SEC_TO_TIME(m.duration * 60))) <= TIME(:slotEnd) 
-              AND TIME(ADDTIME(s.schedule_time, SEC_TO_TIME(m.duration * 60))) > TIME(:slotStart)))
-          AND MONTH(s.schedule_time) = :month
-          AND YEAR(s.schedule_time) = :year
-        """, nativeQuery = true)
+            SELECT COUNT(*) FROM schedule_seat ss
+            JOIN schedule s ON ss.schedule_id = s.schedule_id
+            JOIN movies m ON s.movie_id = m.movie_id
+            WHERE ss.seat_status = 'SOLD'
+              AND ((TIME(s.schedule_time) >= TIME(:slotStart) AND TIME(s.schedule_time) < TIME(:slotEnd))
+              OR (TIME(ADDTIME(s.schedule_time, SEC_TO_TIME(m.duration * 60))) <= TIME(:slotEnd) 
+                  AND TIME(ADDTIME(s.schedule_time, SEC_TO_TIME(m.duration * 60))) > TIME(:slotStart)))
+              AND MONTH(s.schedule_time) = :month
+              AND YEAR(s.schedule_time) = :year
+            """, nativeQuery = true)
     int countSoldSeatsInSlot(
             @Param("slotStart") String slotStart,
             @Param("slotEnd") String slotEnd,
@@ -58,4 +59,29 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long>, JpaSp
             @Param("endTime") LocalDateTime endTime);
 
 
+    @Query(value = """
+    SELECT CASE
+             WHEN EXISTS (
+                 SELECT 1
+                 FROM schedule s
+                 JOIN rooms r ON s.room_id = r.room_id
+                 JOIN movies m ON s.movie_id = m.movie_id
+                 WHERE r.cinema_id = :cinemaId
+                   AND DATE_ADD(s.schedule_time, INTERVAL m.duration MINUTE) > NOW()
+             )
+             THEN 1
+             ELSE 0
+           END
+    """, nativeQuery = true)
+    Long checkScheduleExists(@Param("cinemaId") Long cinemaId);
+
+    @Modifying
+    @Transactional
+    @Query(value = """
+            DELETE s
+            FROM schedule s
+            JOIN rooms r ON s.room_id = r.room_id
+            WHERE r.cinema_id = :cinemaId
+            """, nativeQuery = true)
+    void deleteByCinemaId(@Param("cinemaId") Long cinemaId);
 }

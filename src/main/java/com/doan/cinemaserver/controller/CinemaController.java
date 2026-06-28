@@ -25,31 +25,31 @@ public class CinemaController {
     @Operation(summary = "API Create Cinema")
     @PostMapping(UrlConstant.Cinema.CREATE_CINEMA)
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> createCinema(@Valid @RequestBody CinemaRequestDto cinemaRequestDto){
+    public ResponseEntity<?> createCinema(@Valid @RequestBody CinemaRequestDto cinemaRequestDto) {
         return VsResponseUtil.success(cinemaService.createCinema(cinemaRequestDto));
     }
 
     @Operation(summary = "API Update Cinema")
     @PatchMapping(UrlConstant.Cinema.UPDATE_CINEMA)
-    public ResponseEntity<?> updateCinema(@PathVariable(name = "id") Long cinemaId, @Valid @RequestBody CinemaRequestDto cinemaRequestDto){
-        return VsResponseUtil.success(cinemaService.updateCinema(cinemaId,cinemaRequestDto));
+    public ResponseEntity<?> updateCinema(@PathVariable(name = "id") Long cinemaId, @Valid @RequestBody CinemaRequestDto cinemaRequestDto) {
+        return VsResponseUtil.success(cinemaService.updateCinema(cinemaId, cinemaRequestDto));
     }
 
     @Operation(summary = "API Load All Provinces")
     @GetMapping(UrlConstant.Cinema.LOAD_ALL_PROVINCE)
-    public ResponseEntity<?> loadProvince(){
+    public ResponseEntity<?> loadProvince() {
         return VsResponseUtil.success(cinemaService.loadProvince());
     }
 
     @Operation(summary = "API Load Cinema By Province")
     @GetMapping(UrlConstant.Cinema.LOAD_CINEMA_BY_PROVINCE)
-    public ResponseEntity<?> loadCinemaByProvince(@RequestParam String province){
+    public ResponseEntity<?> loadCinemaByProvince(@RequestParam String province) {
         return VsResponseUtil.success(cinemaService.loadCinemasByProvince(province));
     }
 
     @Operation(summary = "API Load All Cinema")
     @GetMapping(UrlConstant.Cinema.LOAD_ALL_CINEMA)
-    public ResponseEntity<?> loadAllCinema(){
+    public ResponseEntity<?> loadAllCinema() {
         return VsResponseUtil.success(cinemaService.loadAllCinemas());
     }
 
@@ -58,17 +58,26 @@ public class CinemaController {
     public ResponseEntity<?> getAllCinema(@RequestBody CinemaSearchRequestDto requestDto) {
         return VsResponseUtil.success(cinemaService.getAllCinema(requestDto));
     }
+
     @Operation(summary = "API Get Cinema Detail")
     @GetMapping(UrlConstant.Cinema.GET_CINEMA_DETAIL)
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getCinemaDetail(@PathVariable(name = "id") Long cinemaId) {
         return VsResponseUtil.success(cinemaService.getCinemaDetail(cinemaId));
     }
+
     @Operation(summary = "API Get Room By Cinema")
     @PostMapping(UrlConstant.Cinema.GET_ROOM_BY_CINEMA)
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getRoomByCinema(@RequestBody CinemaGetRoomRequestDto requestDto) {
         return VsResponseUtil.success(cinemaService.getRoomByCinema(requestDto));
+    }
+
+    @Operation(summary = "API Delete Cinema")
+    @DeleteMapping(UrlConstant.Cinema.DELETE_CINEMA)
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> deleteCinema(@PathVariable(name = "id") Long cinemaId) {
+        return VsResponseUtil.success(cinemaService.deleteCinema(cinemaId));
     }
 
 }

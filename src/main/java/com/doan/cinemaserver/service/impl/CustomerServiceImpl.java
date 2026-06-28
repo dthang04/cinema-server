@@ -123,7 +123,8 @@ public class CustomerServiceImpl implements CustomerService {
                     ));
 
                 }
-                predicates.add(criteriaBuilder.notEqual(root.get(Customer_.USER).get(User_.ROLE).get(Role_.CODE), RoleConstant.ROLE_ADMIN));
+
+                //predicates.add(criteriaBuilder.notEqual(root.get(Customer_.USER).get(User_.ROLE).get(Role_.CODE), RoleConstant.ROLE_ADMIN));
                 return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
             }
         }, pageable);
